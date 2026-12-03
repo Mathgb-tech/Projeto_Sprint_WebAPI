@@ -1,0 +1,67 @@
+:root {
+  --navy: #101d37;
+  --blue: #234fbe;
+  --ink: #192942;
+  --line: #dce4ee;
+}
+
+body {
+  background: #f2f5fa;
+  color: var(--ink);
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+.site-header { background: var(--navy); color: #fff; }
+.header-inner { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.25rem; font-weight: 750; }
+.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; color: var(--navy); background: #aec8ff; }
+.btn-header { color: #fff; border-color: #62718d; }
+.btn-header:hover, .btn-header:focus-visible { color: var(--navy); background: #eaf0fc; }
+.btn-primary { --bs-btn-bg: var(--blue); --bs-btn-border-color: var(--blue); --bs-btn-hover-bg: #183e9f; --bs-btn-hover-border-color: #183e9f; }
+
+.panel {
+  padding: clamp(1.1rem, 3vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 5px 16px #1d37600a;
+}
+
+.auth-card { width: min(100%, 27rem); margin-top: clamp(.25rem, 4vh, 2rem); }
+h1, h2 { font-weight: 720; }
+.form-label { font-weight: 620; }
+.form-control, .form-select { border-color: #b9c7d9; }
+.table { --bs-table-color: var(--ink); --bs-table-border-color: #e6ebf2; }
+.table thead th { background: #f5f7fc; color: #41536e; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.account-table tr:has(button[aria-pressed="true"]) td { background: #edf3ff; }
+.account-table button { white-space: nowrap; }
+.account-table button[aria-pressed="true"] { font-weight: 750; }
+#statement td.text-end, #accounts td.text-end { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.balance-panel {
+  background: linear-gradient(145deg, #142647, #234981);
+  color: #fff;
+  padding: clamp(1.1rem, 3vw, 1.65rem);
+  border-radius: 1rem;
+}
+
+.balance-panel h2 { color: #d3e2ff; margin-bottom: 1.15rem; }
+.balance-label { color: #dce7fa; }
+.balance { font-size: clamp(1.45rem, 4vw, 2.5rem); font-weight: 730; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.btn-deposit { --bs-btn-color: #fff; --bs-btn-bg: #176c4b; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #10583c; }
+.btn-withdraw { --bs-btn-color: #953334; --bs-btn-border-color: #ac494e; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #98373b; }
+.credit { color: #176c4b !important; }
+.debit, .dialog-error { color: #a12631 !important; }
+.notice:empty, .dialog-error:empty { display: none; }
+.notice { margin-bottom: 1rem; }
+dialog { width: min(calc(100% - 1.5rem), 28rem); color: var(--ink); }
+dialog::backdrop { background: #101d3780; }
+
+@media (max-width: 380px) {
+  .brand { font-size: 1.05rem; gap: .4rem; }
+  .btn-header { padding-inline: .45rem; }
+}

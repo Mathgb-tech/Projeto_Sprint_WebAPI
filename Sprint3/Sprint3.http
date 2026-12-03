@@ -1,6 +1,33 @@
-@Sprint3_HostAddress = http://localhost:5168
+@servidor = http://localhost:5168
+@email = cliente@example.test
+@senha = SubstituaPelaSenhaDeTeste
+@token = ColeAquiOTokenDoLogin
+@contaId = 1
 
-GET {{Sprint3_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{servidor}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "senha": "{{senha}}"
+}
 
 ###
+
+GET {{servidor}}/api/contas
+Authorization: Bearer {{token}}
+
+###
+
+POST {{servidor}}/api/contas/{{contaId}}/depositos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "valorCentavos": "2500"
+}
+
+###
+
+GET {{servidor}}/api/contas/{{contaId}}/extrato
+Authorization: Bearer {{token}}
