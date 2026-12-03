@@ -137,13 +137,19 @@ function renderizarContas() {
     const linha = tabela.insertRow();
     const botao = document.createElement("button");
     botao.type = "button";
-    botao.className = "btn btn-link p-0";
+    botao.className = "btn account-picker";
     botao.textContent = `Conta #${conta.id}`;
     botao.setAttribute("aria-pressed", String(selecionada?.id === conta.id));
-    botao.addEventListener("click", () => executar(() => selecionarConta(conta.id)));
+    botao.addEventListener("click", () => executar(async () => {
+      await selecionarConta(conta.id);
+      tabela.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }));
     linha.insertCell().append(botao);
     celula(linha, tipos[conta.tipo]);
-    celula(linha, conta.status);
+    const status = document.createElement("span");
+    status.className = conta.status === "Ativa" ? "account-status is-active" : "account-status";
+    status.textContent = conta.status;
+    linha.insertCell().append(status);
     celula(linha, dinheiro(conta.saldoCentavos), "text-end");
   }
 }
@@ -179,7 +185,7 @@ function renderizarExtrato(transacoes) {
     const linha = tabela.insertRow();
     const deposito = transacao.tipo === "Deposito";
     celula(linha, datas.format(new Date(transacao.dataTransacao)));
-    celula(linha, deposito ? "Depósito" : "Saque", deposito ? "credit" : "debit");
+    celula(linha, deposito ? "Depósito" : "Saque", deposito ? "movement-kind credit" : "movement-kind debit");
     celula(linha, dinheiro(transacao.valorCentavos), "text-end");
     celula(linha, dinheiro(transacao.taxaCentavos), "text-end");
   }
