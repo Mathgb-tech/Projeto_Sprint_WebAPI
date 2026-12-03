@@ -22,11 +22,11 @@ public class ContaService(ContaRepository contas)
         return ParaDto(conta);
     }
 
-    public async Task<ContaDto> AtualizarAsync(int id, int clienteId, TipoConta tipo, CancellationToken ct)
+    public async Task<ContaDto> ReativarAsync(int id, int clienteId, CancellationToken ct)
     {
         await using var transacao = await contas.IniciarTransacaoAsync(ct);
-        var conta = await ObterAtivaComBloqueioAsync(id, clienteId, ct);
-        conta.Tipo = tipo;
+        var conta = await ObterComBloqueioAsync(id, clienteId, ct);
+        conta.Status = StatusConta.Ativa;
         await contas.SalvarAsync(ct);
         await transacao.CommitAsync(ct);
         return ParaDto(conta);
@@ -35,7 +35,8 @@ public class ContaService(ContaRepository contas)
     public async Task EncerrarAsync(int id, int clienteId, CancellationToken ct)
     {
         await using var transacao = await contas.IniciarTransacaoAsync(ct);
-        var conta = await ObterAtivaComBloqueioAsync(id, clienteId, ct);
+        var conta = await ObterComBloqueioAsync(id, clienteId, ct);
+        ExigirContaAtiva(conta);
         if (conta.SaldoCentavos != 0)
             throw new ApiException(StatusCodes.Status409Conflict, "Zere o saldo antes de encerrar a conta.");
 
@@ -51,7 +52,8 @@ public class ContaService(ContaRepository contas)
             throw new ApiException(StatusCodes.Status400BadRequest, "Informe um valor maior que zero.");
 
         await using var transacao = await contas.IniciarTransacaoAsync(ct);
-        var conta = await ObterAtivaComBloqueioAsync(id, clienteId, ct);
+        var conta = await ObterComBloqueioAsync(id, clienteId, ct);
+        ExigirContaAtiva(conta);
         var taxa = tipo == TipoTransacao.Saque ? TaxaSaque(conta.Tipo) : 0;
         var saldo = conta.SaldoCentavos;
 
@@ -85,11 +87,16 @@ public class ContaService(ContaRepository contas)
 
     public async Task<IReadOnlyList<TransacaoDto>> ExtratoAsync(int id, int clienteId, CancellationToken ct)
     {
-        VerificarProprietario(await contas.ObterAsync(id, ct), clienteId);
-        return (await contas.ListarExtratoAsync(id, ct)).Select(ParaDto).ToList();
+        await using var transacao = await contas.IniciarTransacaoAsync(ct);
+        var conta = await ObterComBloqueioAsync(id, clienteId, ct);
+        ExigirContaAtiva(conta);
+
+        var extrato = await contas.ListarExtratoAsync(id, ct);
+        await transacao.CommitAsync(ct);
+        return extrato.Select(ParaDto).ToList();
     }
 
-    private async Task<Conta> ObterAtivaComBloqueioAsync(int id, int clienteId, CancellationToken ct)
+    private async Task<Conta> ObterComBloqueioAsync(int id, int clienteId, CancellationToken ct)
     {
         var conta = await contas.BloquearAsync(id, clienteId, ct);
         if (conta is null)
@@ -98,10 +105,13 @@ public class ContaService(ContaRepository contas)
             throw new ApiException(StatusCodes.Status404NotFound, "Conta não encontrada.");
         }
 
-        if (conta.Status != StatusConta.Ativa)
-            throw new ApiException(StatusCodes.Status409Conflict, "A conta está encerrada.");
-
         return conta;
+    }
+
+    private static void ExigirContaAtiva(Conta conta)
+    {
+        if (conta.Status != StatusConta.Ativa)
+            throw new ApiException(StatusCodes.Status409Conflict, "A conta está inativa. Reative-a para continuar.");
     }
 
     private static Conta VerificarProprietario(Conta? conta, int clienteId)

@@ -75,15 +75,14 @@
             <p class="balance-label mb-1">Saldo disponível</p>
             <p id="balance" class="balance" aria-live="polite"></p>
             <div id="account-actions" class="account-actions">
-              <button class="btn btn-outline-light" type="button" id="edit-account">Alterar tipo</button>
               <button class="btn btn-outline-light" type="button" id="close-account">Encerrar conta</button>
             </div>
-            <p id="closed-account" class="mb-0" hidden>Conta encerrada</p>
+            <p id="closed-account" class="mb-0" hidden>Conta inativa</p>
           </section>
 
           <section class="panel movement-panel" aria-labelledby="movement-title">
             <h2 id="movement-title" class="h5 mb-3">Movimentar conta</h2>
-            <p id="closed-movement" class="text-secondary mb-0" hidden>As movimentações estão indisponíveis. O extrato continua acessível.</p>
+            <p id="closed-movement" class="text-secondary mb-0" hidden>Reative a conta para voltar a movimentá-la.</p>
             <form id="movement">
               <label class="form-label" for="amount">Valor em reais</label>
               <div class="input-group">
@@ -113,7 +112,8 @@
 
           <section class="panel ledger-panel" aria-labelledby="statement-title">
             <h2 id="statement-title" class="h5 panel-heading">Extrato</h2>
-            <div class="table-responsive">
+            <p id="inactive-statement" class="panel-message text-secondary" hidden>Reative a conta para consultar o extrato.</p>
+            <div id="statement-content" class="table-responsive">
               <table class="table align-middle mb-0">
                 <thead><tr><th scope="col">Data</th><th scope="col">Movimentação</th><th scope="col" class="text-end">Valor</th><th scope="col" class="text-end">Taxa</th></tr></thead>
                 <tbody id="statement"></tbody>
@@ -143,7 +143,7 @@
   </dialog>
 
   <dialog id="account-dialog" class="panel" aria-labelledby="account-dialog-title">
-    <h2 id="account-dialog-title" class="h5 mb-3"></h2>
+    <h2 id="account-dialog-title" class="h5 mb-3">Abrir conta</h2>
     <form id="account-form">
       <label class="form-label" for="account-type">Tipo de conta</label>
       <select class="form-select mb-3" id="account-type" name="tipo" required>

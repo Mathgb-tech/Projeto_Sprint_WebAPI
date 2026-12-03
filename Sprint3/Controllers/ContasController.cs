@@ -33,14 +33,12 @@ public class ContasController(ContaService contas) : ControllerBase
         return CreatedAtAction(nameof(Consultar), new { id = conta.Id }, conta);
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:int}/reativacao")]
     [ProducesResponseType<ContaDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(400)]
     [ProducesResponseType<ProblemDetails>(403)]
     [ProducesResponseType<ProblemDetails>(404)]
-    [ProducesResponseType<ProblemDetails>(409)]
-    public Task<ContaDto> Atualizar(int id, TipoContaDto dados, CancellationToken ct) =>
-        contas.AtualizarAsync(id, ClienteId, dados.Tipo!.Value, ct);
+    public Task<ContaDto> Reativar(int id, CancellationToken ct) =>
+        contas.ReativarAsync(id, ClienteId, ct);
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType<ProblemDetails>(403)]
@@ -75,6 +73,7 @@ public class ContasController(ContaService contas) : ControllerBase
     [ProducesResponseType<IReadOnlyList<TransacaoDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(403)]
     [ProducesResponseType<ProblemDetails>(404)]
+    [ProducesResponseType<ProblemDetails>(409)]
     public Task<IReadOnlyList<TransacaoDto>> Extrato(int id, CancellationToken ct) =>
         contas.ExtratoAsync(id, ClienteId, ct);
 }

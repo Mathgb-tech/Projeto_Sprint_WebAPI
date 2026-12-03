@@ -10,7 +10,6 @@ let token = sessionStorage.getItem(chaveSessao);
 let cliente = null;
 let contas = [];
 let selecionada = null;
-let operacaoConta = "abrir";
 let ocupado = false;
 
 async function api(url, method = "GET", body) {
@@ -146,10 +145,28 @@ function renderizarContas() {
     }));
     linha.insertCell().append(botao);
     celula(linha, tipos[conta.tipo]);
+    const ativa = conta.status === "Ativa";
+    const estado = document.createElement("div");
+    estado.className = "account-state";
     const status = document.createElement("span");
-    status.className = conta.status === "Ativa" ? "account-status is-active" : "account-status";
-    status.textContent = conta.status;
-    linha.insertCell().append(status);
+    status.className = ativa ? "account-status is-active" : "account-status";
+    status.textContent = ativa ? "Ativa" : "Inativa";
+    estado.append(status);
+    if (!ativa) {
+      const reativar = document.createElement("button");
+      reativar.type = "button";
+      reativar.className = "btn btn-link reactivate-account";
+      reativar.textContent = "Reativar";
+      reativar.setAttribute("aria-label", `Reativar conta #${conta.id}`);
+      reativar.addEventListener("click", () => executar(async () => {
+        const reativada = await api(`/api/contas/${conta.id}/reativacao`, "PUT");
+        await mostrarConta(reativada);
+        tabela.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        aviso("Conta reativada.");
+      }));
+      estado.append(reativar);
+    }
+    linha.insertCell().append(estado);
     celula(linha, dinheiro(conta.saldoCentavos), "text-end");
   }
 }
@@ -166,11 +183,14 @@ function aplicarConta(conta) {
   el("selected-account").textContent = `Conta #${conta.id} · ${tipos[conta.tipo]}`;
   el("balance").textContent = dinheiro(conta.saldoCentavos);
   el("withdrawal-fee").textContent = `Taxa por saque: ${dinheiro(conta.taxaSaqueCentavos)}`;
-  const encerrada = conta.status === "Encerrada";
-  el("account-actions").hidden = encerrada;
-  el("closed-account").hidden = !encerrada;
-  el("closed-movement").hidden = !encerrada;
-  el("movement").hidden = encerrada;
+  const ativa = conta.status === "Ativa";
+  el("account-actions").hidden = !ativa;
+  el("closed-account").hidden = ativa;
+  el("closed-movement").hidden = ativa;
+  el("movement").hidden = !ativa;
+  el("statement-content").hidden = !ativa;
+  el("inactive-statement").hidden = ativa;
+  if (!ativa) el("statement").replaceChildren();
 }
 
 function renderizarExtrato(transacoes) {
@@ -192,13 +212,15 @@ function renderizarExtrato(transacoes) {
 }
 
 async function selecionarConta(id) {
-  const [conta, extrato] = await Promise.all([
-    api(`/api/contas/${id}`),
-    api(`/api/contas/${id}/extrato`)
-  ]);
+  await mostrarConta(await api(`/api/contas/${id}`));
+}
+
+async function mostrarConta(conta) {
+  el("statement").replaceChildren();
   aplicarConta(conta);
-  renderizarExtrato(extrato);
   el("movement").reset();
+  if (conta.status === "Ativa")
+    renderizarExtrato(await api(`/api/contas/${conta.id}/extrato`));
 }
 
 async function iniciarPainel() {
@@ -218,21 +240,15 @@ function abrirDialogo(dialogo) {
   dialogo.showModal();
 }
 
-function configurarConta(operacao) {
-  operacaoConta = operacao;
-  const editar = operacao === "editar";
-  el("account-dialog-title").textContent = editar ? "Alterar tipo de conta" : "Abrir conta";
-  el("account-type").value = editar ? selecionada.tipo : "Corrente";
-  abrirDialogo(el("account-dialog"));
-}
-
 el("show-register").addEventListener("click", () => { aviso(); alternarAutenticacao(true); });
 el("show-login").addEventListener("click", () => { aviso(); alternarAutenticacao(false); });
 el("logout").addEventListener("click", () => { sair(); aviso("Você saiu da sua conta."); });
-el("open-account").addEventListener("click", () => configurarConta("abrir"));
-el("edit-account").addEventListener("click", () => configurarConta("editar"));
+el("open-account").addEventListener("click", () => {
+  el("account-form").reset();
+  abrirDialogo(el("account-dialog"));
+});
 el("close-account").addEventListener("click", () => {
-  el("close-question").textContent = `Encerrar a conta #${selecionada.id}? O extrato continuará disponível.`;
+  el("close-question").textContent = `Encerrar a conta #${selecionada.id}? Você poderá reativá-la em Minhas contas para voltar a movimentá-la ou consultar o extrato.`;
   abrirDialogo(el("close-dialog"));
 });
 el("edit-profile").addEventListener("click", () => {
@@ -280,16 +296,12 @@ formulario("profile", async (dados) => {
 }, el("profile-dialog"));
 
 formulario("account-form", async (dados) => {
-  const editar = operacaoConta === "editar";
-  const conta = await api(editar ? `/api/contas/${selecionada.id}` : "/api/contas",
-    editar ? "PUT" : "POST", dados);
+  const conta = await api("/api/contas", "POST", dados);
   aplicarConta(conta);
-  if (!editar) {
-    renderizarExtrato([]);
-    el("movement").reset();
-  }
+  renderizarExtrato([]);
+  el("movement").reset();
   el("account-dialog").close();
-  aviso(editar ? "Tipo de conta atualizado." : "Conta aberta.");
+  aviso("Conta aberta.");
 }, el("account-dialog"));
 
 formulario("close-form", async () => {
