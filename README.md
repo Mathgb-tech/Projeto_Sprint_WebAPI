@@ -2,7 +2,7 @@
 
 Sistema bancário acadêmico que demonstra uma API REST com autenticação JWT, persistência no MySQL e uma interface web servida pelo próprio ASP.NET Core. O cliente pode criar seu cadastro, entrar, atualizar o perfil, gerenciar contas, movimentar o saldo e consultar o extrato.
 
-[Repositório no GitHub](https://github.com/Mathgb-tech/Projeto_Sprint_WebAPI) · [Arquitetura](docs/Arquitetura.md) · [Validação e evidências](docs/Validacao.md) · [Coleção Postman](docs/BancoTech.postman_collection.json)
+[Repositório no GitHub](https://github.com/Mathgb-tech/Projeto_Sprint_WebAPI)
 
 ## Tecnologias e organização
 
@@ -79,23 +79,18 @@ Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir ou altera
 
 Erros usam o formato Problem Details. Os casos incluem dados inválidos (400), autenticação ausente ou inválida (401), conta de outro titular (403), recurso inexistente (404), conflito com regras bancárias ou duplicidade (409) e falha interna (500).
 
-### Swagger e Postman
+### Testes da API no Swagger
 
-No Swagger, execute `POST /api/auth/cadastro` e `POST /api/auth/login`. Copie o campo `token`, abra **Authorize** e cole apenas o valor do token. Teste as operações protegidas com o cadeado habilitado.
-
-No Postman, importe a [coleção](docs/BancoTech.postman_collection.json), ajuste `baseUrl` para o perfil em execução e use o **Collection Runner** em ordem a partir do cadastro. O primeiro item gera dados de teste e o login preenche o token. Use um banco de desenvolvimento, pois a rodada cria clientes, contas e transações de teste. Para repetir a mesma coleção pelo terminal, use:
-
-```shell
-npx newman run docs/BancoTech.postman_collection.json --env-var baseUrl=http://localhost:5168
-node tests/concorrencia.mjs
-```
+1. Abra o Swagger e use **Try it out** em `POST /api/auth/cadastro` para criar um cliente de teste.
+2. Execute `POST /api/auth/login` e copie o campo `token` da resposta.
+3. Abra **Authorize** e cole o valor do token. Use **Try it out** nas rotas protegidas para testar as operações com a conta do titular.
 
 ## Entrega acadêmica
 
-O repositório contém o código da aplicação, a migration em `Sprint3/Migrations`, o [documento de arquitetura](docs/Arquitetura.md), a coleção Postman e [capturas reais](docs/Validacao.md). Para montar o arquivo do AVA a partir do commit revisado, execute na raiz:
+A entrega inclui o código da aplicação, o link do repositório acima e a migration em `Sprint3/Migrations`. Para montar o ZIP do AVA com o commit revisado, execute na raiz:
 
 ```shell
 git archive --format=zip --output="desafio_backend_sprint3_Nome do Estudante.zip" HEAD
 ```
 
-Substitua `Nome do Estudante` pelo seu nome e use o espaço de entrega indicado no AVA. Para obter novas capturas, execute os passos descritos em [Validação e evidências](docs/Validacao.md).
+Substitua `Nome do Estudante` pelo seu nome e use o espaço de entrega indicado no AVA.
