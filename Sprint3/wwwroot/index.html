@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#101d37">
+  <title>BancoTech</title>
+  <link rel="stylesheet" href="bootstrap.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">B</span> BancoTech</span>
+      <div id="session-actions" class="d-flex gap-2" hidden>
+        <button type="button" class="btn btn-header" id="edit-profile">Meu perfil</button>
+        <button type="button" class="btn btn-header" id="logout">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4 py-lg-5">
+    <div id="notice" role="status" aria-live="polite" class="notice"></div>
+
+    <section id="auth" class="auth-card panel mx-auto" aria-labelledby="auth-title">
+      <h1 id="auth-title" class="h2 mb-4">Acesse sua conta</h1>
+      <form id="login">
+        <label class="form-label" for="login-email">E-mail</label>
+        <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="username" maxlength="255" required>
+        <label class="form-label" for="login-password">Senha</label>
+        <input class="form-control mb-4" id="login-password" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="btn btn-primary w-100" type="submit">Entrar</button>
+        <button class="btn btn-link w-100 mt-2" type="button" id="show-register">Criar cadastro</button>
+      </form>
+
+      <form id="register" hidden>
+        <label class="form-label" for="register-name">Nome completo</label>
+        <input class="form-control mb-3" id="register-name" name="nome" autocomplete="name" maxlength="120" required>
+        <label class="form-label" for="register-cpf">CPF <span class="text-secondary">(11 dígitos)</span></label>
+        <input class="form-control mb-3" id="register-cpf" name="cpf" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required>
+        <label class="form-label" for="register-email">E-mail</label>
+        <input class="form-control mb-3" id="register-email" name="email" type="email" autocomplete="email" maxlength="255" required>
+        <label class="form-label" for="register-password">Senha <span class="text-secondary">(mín. 8 caracteres)</span></label>
+        <input class="form-control mb-3" id="register-password" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <label class="form-label" for="register-confirm">Confirme a senha</label>
+        <input class="form-control mb-4" id="register-confirm" name="confirmacaoSenha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <button class="btn btn-primary w-100" type="submit">Cadastrar</button>
+        <button class="btn btn-link w-100 mt-2" type="button" id="show-login">Voltar ao login</button>
+      </form>
+    </section>
+
+    <section id="dashboard" aria-labelledby="greeting" hidden>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 id="greeting" class="h2 mb-0"></h1>
+        <button type="button" class="btn btn-primary" id="open-account">Abrir conta</button>
+      </div>
+      <p id="no-accounts" class="panel mb-0" hidden>Você ainda não tem contas. Use “Abrir conta” para começar.</p>
+
+      <div id="account-content" hidden>
+        <section class="panel mb-4" aria-labelledby="account-title">
+          <h2 id="account-title" class="h5">Minhas contas</h2>
+          <div class="table-responsive">
+            <table class="table account-table align-middle mb-0">
+              <thead><tr><th scope="col">Conta</th><th scope="col">Tipo</th><th scope="col">Status</th><th scope="col" class="text-end">Saldo</th></tr></thead>
+              <tbody id="accounts"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-5">
+            <section class="balance-panel h-100" aria-labelledby="selected-account">
+              <h2 id="selected-account" class="h6"></h2>
+              <p class="balance-label mb-1">Saldo disponível</p>
+              <p id="balance" class="balance mb-4" aria-live="polite"></p>
+              <div id="account-actions" class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-light" type="button" id="edit-account">Alterar tipo</button>
+                <button class="btn btn-outline-light" type="button" id="close-account">Encerrar conta</button>
+              </div>
+              <p id="closed-account" class="mb-0" hidden>Conta encerrada</p>
+            </section>
+          </div>
+
+          <div class="col-lg-7">
+            <section class="panel h-100" aria-labelledby="movement-title">
+              <h2 id="movement-title" class="h5 mb-3">Movimentar conta</h2>
+              <p id="closed-movement" class="text-secondary mb-0" hidden>As movimentações estão indisponíveis. O extrato continua acessível.</p>
+              <form id="movement">
+                <label class="form-label" for="amount">Valor em reais</label>
+                <div class="input-group">
+                  <span class="input-group-text">R$</span>
+                  <input class="form-control" id="amount" name="valor" inputmode="decimal" placeholder="0,00"
+                         maxlength="26" aria-describedby="withdrawal-fee" required>
+                </div>
+                <p id="withdrawal-fee" class="form-text mb-3"></p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-deposit" type="submit" value="depositos">Depositar</button>
+                  <button class="btn btn-withdraw" type="submit" value="saques">Sacar</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="statement-title">
+          <h2 id="statement-title" class="h5 mb-3">Extrato</h2>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th scope="col">Data</th><th scope="col">Movimentação</th><th scope="col" class="text-end">Valor</th><th scope="col" class="text-end">Taxa</th></tr></thead>
+              <tbody id="statement"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="profile-dialog" class="panel" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="h5 mb-3">Meu perfil</h2>
+    <form id="profile">
+      <label class="form-label" for="profile-name">Nome completo</label>
+      <input class="form-control mb-3" id="profile-name" name="nome" autocomplete="name" maxlength="120" required>
+      <label class="form-label" for="profile-cpf">CPF <span class="text-secondary">(11 dígitos)</span></label>
+      <input class="form-control mb-3" id="profile-cpf" name="cpf" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required>
+      <label class="form-label" for="profile-email">E-mail</label>
+      <input class="form-control mb-3" id="profile-email" name="email" type="email" autocomplete="email" maxlength="255" required>
+      <p class="dialog-error" role="alert"></p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-outline-secondary" type="button" data-cancel>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar perfil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="panel" aria-labelledby="account-dialog-title">
+    <h2 id="account-dialog-title" class="h5 mb-3"></h2>
+    <form id="account-form">
+      <label class="form-label" for="account-type">Tipo de conta</label>
+      <select class="form-select mb-3" id="account-type" name="tipo" required>
+        <option value="Corrente">Corrente</option>
+        <option value="Poupanca">Poupança</option>
+        <option value="Empresarial">Empresarial</option>
+      </select>
+      <p class="dialog-error" role="alert"></p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-outline-secondary" type="button" data-cancel>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar conta</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="close-dialog" class="panel" aria-labelledby="close-title">
+    <h2 id="close-title" class="h5 mb-3">Encerrar conta</h2>
+    <form id="close-form">
+      <p id="close-question"></p>
+      <p class="dialog-error" role="alert"></p>
+      <div class="d-flex justify-content-end gap-2">
+        <button class="btn btn-outline-secondary" type="button" data-cancel autofocus>Cancelar</button>
+        <button class="btn btn-danger" type="submit">Confirmar encerramento</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
