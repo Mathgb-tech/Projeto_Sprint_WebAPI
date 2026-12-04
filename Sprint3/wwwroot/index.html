@@ -9,6 +9,7 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <title>BancoTech</title>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="bootstrap.min.css">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
@@ -17,7 +18,7 @@
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <header class="site-header">
     <div class="container header-inner">
-      <span class="brand"><span class="brand-mark" aria-hidden="true"></span> BancoTech</span>
+      <span class="brand" translate="no"><span class="brand-mark" aria-hidden="true">R$</span> BancoTech</span>
       <div id="session-actions" class="d-flex gap-2" hidden>
         <button type="button" class="btn btn-header" id="edit-profile">Meu perfil</button>
         <button type="button" class="btn btn-header btn-signout" id="logout">Sair</button>
@@ -29,36 +30,30 @@
     <div id="notice" role="status" aria-live="polite" class="notice"></div>
 
     <section id="auth" class="auth-card" aria-labelledby="auth-title" data-enter>
-      <div class="auth-art" aria-hidden="true">
-        <span class="auth-orbit"></span>
-        <span class="brand-mark brand-mark-large"></span>
-      </div>
-      <div class="auth-form">
-        <h1 id="auth-title" class="h2 mb-4">Acesse sua conta</h1>
-        <form id="login">
-          <label class="form-label" for="login-email">E-mail</label>
-          <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="username" maxlength="255" required>
-          <label class="form-label" for="login-password">Senha</label>
-          <input class="form-control mb-4" id="login-password" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
-          <button class="btn btn-primary w-100" type="submit">Entrar</button>
-          <button class="btn btn-link w-100 mt-2" type="button" id="show-register">Criar cadastro</button>
-        </form>
+      <h1 id="auth-title" class="h2 mb-4">Acesse sua conta</h1>
+      <form id="login">
+        <label class="form-label" for="login-email">E-mail</label>
+        <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="username" spellcheck="false" maxlength="255" required>
+        <label class="form-label" for="login-password">Senha</label>
+        <input class="form-control mb-4" id="login-password" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="btn btn-primary w-100" type="submit">Entrar</button>
+        <button class="btn btn-link w-100 mt-2" type="button" id="show-register">Criar cadastro</button>
+      </form>
 
-        <form id="register" hidden>
-          <label class="form-label" for="register-name">Nome completo</label>
-          <input class="form-control mb-3" id="register-name" name="nome" autocomplete="name" maxlength="120" required>
-          <label class="form-label" for="register-cpf">CPF <span class="text-secondary">(11 dígitos)</span></label>
-          <input class="form-control mb-3" id="register-cpf" name="cpf" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required>
-          <label class="form-label" for="register-email">E-mail</label>
-          <input class="form-control mb-3" id="register-email" name="email" type="email" autocomplete="email" maxlength="255" required>
-          <label class="form-label" for="register-password">Senha <span class="text-secondary">(mín. 8 caracteres)</span></label>
-          <input class="form-control mb-3" id="register-password" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
-          <label class="form-label" for="register-confirm">Confirme a senha</label>
-          <input class="form-control mb-4" id="register-confirm" name="confirmacaoSenha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
-          <button class="btn btn-primary w-100" type="submit">Cadastrar</button>
-          <button class="btn btn-link w-100 mt-2" type="button" id="show-login">Voltar ao login</button>
-        </form>
-      </div>
+      <form id="register" hidden>
+        <label class="form-label" for="register-name">Nome completo</label>
+        <input class="form-control mb-3" id="register-name" name="nome" autocomplete="name" maxlength="120" required>
+        <label class="form-label" for="register-cpf">CPF <span class="text-secondary">(11 dígitos)</span></label>
+        <input class="form-control mb-3" id="register-cpf" name="cpf" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required>
+        <label class="form-label" for="register-email">E-mail</label>
+        <input class="form-control mb-3" id="register-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="255" required>
+        <label class="form-label" for="register-password">Senha <span class="text-secondary">(mín. 8 caracteres)</span></label>
+        <input class="form-control mb-3" id="register-password" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <label class="form-label" for="register-confirm">Confirme a senha</label>
+        <input class="form-control mb-4" id="register-confirm" name="confirmacaoSenha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <button class="btn btn-primary w-100" type="submit">Cadastrar</button>
+        <button class="btn btn-link w-100 mt-2" type="button" id="show-login">Voltar ao login</button>
+      </form>
     </section>
 
     <section id="dashboard" aria-labelledby="greeting" hidden>
