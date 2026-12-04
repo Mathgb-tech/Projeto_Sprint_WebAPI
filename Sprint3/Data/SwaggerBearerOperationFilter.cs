@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
 using Sprint3.DTOs;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -49,10 +50,13 @@ public class SwaggerValorMovimentacaoFilter : ISchemaFilter
         if (context.Type != typeof(ValorMovimentacaoDto))
             return;
 
-        schema.Required.Add("valorCentavos");
+        schema.Properties["valor"].Description = "Valor positivo em reais. Use ponto para milhares e vírgula para centavos.";
+        schema.Properties["valor"].Pattern = ValorMovimentacaoDto.FormatoReais;
+        schema.Example = new OpenApiObject { ["valor"] = new OpenApiString("5.000,50") };
         schema.Properties["valorCentavos"] = new OpenApiSchema
         {
-            Description = "Valor positivo em centavos. Use texto decimal para preservar toda a precisão no JavaScript.",
+            Description = "Campo legado em centavos. Envie apenas este campo ou o campo valor.",
+            Deprecated = true,
             OneOf =
             [
                 new OpenApiSchema { Type = "integer", Format = "int64", Minimum = 1 },

@@ -110,17 +110,6 @@ function dinheiro(centavos) {
   return `R$ ${parteInteira},${fracao}`;
 }
 
-function converterValor(valor) {
-  const partes = /^(\d+)(?:[,.](\d{1,2}))?$/.exec(valor.trim());
-  if (!partes) throw new Error("Digite um valor válido, por exemplo 25,50.");
-
-  const centavos = BigInt(partes[1]) * 100n + BigInt((partes[2] || "").padEnd(2, "0"));
-  if (centavos <= 0n || centavos > 9223372036854775807n)
-    throw new Error("Digite um valor positivo dentro do limite permitido.");
-
-  return String(centavos);
-}
-
 function celula(linha, texto, classe = "") {
   const td = linha.insertCell();
   td.textContent = texto;
@@ -314,7 +303,7 @@ formulario("close-form", async () => {
 formulario("movement", async (dados, botao) => {
   const operacao = botao?.value || "depositos";
   const id = selecionada.id;
-  const resultado = await api(`/api/contas/${id}/${operacao}`, "POST", { valorCentavos: converterValor(dados.valor) });
+  const resultado = await api(`/api/contas/${id}/${operacao}`, "POST", { valor: dados.valor });
   aplicarConta(resultado.conta);
   el("movement").reset();
 

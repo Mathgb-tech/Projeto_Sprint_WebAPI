@@ -58,7 +58,7 @@ public class ContasController(ContaService contas) : ControllerBase
     [ProducesResponseType<ProblemDetails>(404)]
     [ProducesResponseType<ProblemDetails>(409)]
     public Task<MovimentacaoDto> Depositar(int id, ValorMovimentacaoDto dados, CancellationToken ct) =>
-        contas.MovimentarAsync(id, ClienteId, TipoTransacao.Deposito, dados.ValorCentavos, ct);
+        contas.MovimentarAsync(id, ClienteId, TipoTransacao.Deposito, dados, ct);
 
     [HttpPost("{id:int}/saques")]
     [ProducesResponseType<MovimentacaoDto>(StatusCodes.Status200OK)]
@@ -67,7 +67,7 @@ public class ContasController(ContaService contas) : ControllerBase
     [ProducesResponseType<ProblemDetails>(404)]
     [ProducesResponseType<ProblemDetails>(409)]
     public Task<MovimentacaoDto> Sacar(int id, ValorMovimentacaoDto dados, CancellationToken ct) =>
-        contas.MovimentarAsync(id, ClienteId, TipoTransacao.Saque, dados.ValorCentavos, ct);
+        contas.MovimentarAsync(id, ClienteId, TipoTransacao.Saque, dados, ct);
 
     [HttpGet("{id:int}/extrato")]
     [ProducesResponseType<IReadOnlyList<TransacaoDto>>(StatusCodes.Status200OK)]
