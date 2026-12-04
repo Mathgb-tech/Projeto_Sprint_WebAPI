@@ -59,6 +59,12 @@ Um `Cliente` possui várias `Contas`. Cada `Conta` pertence a um cliente e possu
 5. No Visual Studio, abra `Sprint3.slnx`, escolha o projeto **Sprint3** como projeto de inicialização, selecione o perfil **https** e pressione **F5**. Para executar pelo terminal, use `dotnet dev-certs https --trust` e `dotnet run --project Sprint3 --launch-profile https`.
 6. Acesse **https://localhost:7151/** para abrir a interface e **https://localhost:7151/swagger** para testar a API. O perfil **http** utiliza **http://localhost:5168** para testes locais.
 
+## Rotas da interface
+
+- `/` e `/index.html` abrem o login e o cadastro.
+- `/painel.html` abre o painel bancário. Em uma janela anônima, acesse esse endereço diretamente. A interface redireciona para o login até que haja uma sessão válida.
+- Para verificar a proteção no servidor, execute `GET /api/contas` sem autorizar no Swagger. A resposta esperada é **401 Unauthorized**. O painel só exibe os dados após a API validar o JWT.
+
 ## Endpoints
 
 Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir uma conta, informe `Corrente`, `Poupanca` ou `Empresarial` no campo `tipo`. Para movimentações, envie `{"valor":"5.000,50"}` para R$ 5.000,50.

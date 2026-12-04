@@ -5,6 +5,8 @@ const tipos = { Corrente: "Corrente", Poupanca: "Poupança", Empresarial: "Empre
 const inteiros = new Intl.NumberFormat("pt-BR");
 const datas = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const chaveSessao = "bancotech.token";
+const rotaLogin = "/index.html";
+const rotaPainel = "/painel.html";
 
 let token = sessionStorage.getItem(chaveSessao);
 let cliente = null;
@@ -26,7 +28,7 @@ async function api(url, method = "GET", body) {
 
   if (!response.ok) {
     if (response.status === 401 && token) {
-      sair();
+      sair("expirada");
       throw new Error("Sua sessão expirou. Entre novamente.");
     }
 
@@ -81,26 +83,12 @@ function alternarAutenticacao(cadastro) {
   el("auth-title").textContent = cadastro ? "Crie seu cadastro" : "Acesse sua conta";
 }
 
-function sair() {
+function sair(motivo) {
   token = null;
-  cliente = null;
-  contas = [];
-  selecionada = null;
   sessionStorage.removeItem(chaveSessao);
   el("dashboard").hidden = true;
   el("session-actions").hidden = true;
-  el("account-content").hidden = true;
-  el("accounts").replaceChildren();
-  el("statement").replaceChildren();
-  el("greeting").textContent = "";
-  el("balance").textContent = "";
-  el("selected-account").textContent = "";
-  document.querySelectorAll("dialog").forEach((dialogo) => {
-    if (dialogo.open) dialogo.close();
-  });
-  ["login", "register", "profile", "movement"].forEach((id) => el(id).reset());
-  el("auth").hidden = false;
-  alternarAutenticacao(false);
+  window.location.replace(`${rotaLogin}?sessao=${motivo}`);
 }
 
 function dinheiro(centavos) {
@@ -219,7 +207,6 @@ async function iniciarPainel() {
   else el("no-accounts").hidden = false;
 
   el("greeting").textContent = `Olá, ${cliente.nome}`;
-  el("auth").hidden = true;
   el("dashboard").hidden = false;
   el("session-actions").hidden = false;
 }
@@ -229,93 +216,116 @@ function abrirDialogo(dialogo) {
   dialogo.showModal();
 }
 
-el("show-register").addEventListener("click", () => { aviso(); alternarAutenticacao(true); });
-el("show-login").addEventListener("click", () => { aviso(); alternarAutenticacao(false); });
-el("logout").addEventListener("click", () => { sair(); aviso("Você saiu da sua conta."); });
-el("open-account").addEventListener("click", () => {
-  el("account-form").reset();
-  abrirDialogo(el("account-dialog"));
-});
-el("close-account").addEventListener("click", () => {
-  el("close-question").textContent = `Encerrar a conta #${selecionada.id}? Você poderá reativá-la em Minhas contas para voltar a movimentá-la ou consultar o extrato.`;
-  abrirDialogo(el("close-dialog"));
-});
-el("edit-profile").addEventListener("click", () => {
-  const campos = el("profile").elements;
-  campos.nome.value = cliente.nome;
-  campos.cpf.value = cliente.cpf;
-  campos.email.value = cliente.email;
-  abrirDialogo(el("profile-dialog"));
-});
-
-document.querySelectorAll("dialog").forEach((dialogo) => {
-  dialogo.querySelector("[data-cancel]").addEventListener("click", () => dialogo.close());
-  dialogo.addEventListener("cancel", (event) => { if (ocupado) event.preventDefault(); });
-});
-
-formulario("register", async (dados) => {
-  if (dados.senha !== dados.confirmacaoSenha) throw new Error("As senhas precisam ser iguais.");
-
-  await api("/api/auth/cadastro", "POST", dados);
-  el("register").reset();
-  el("login-email").value = dados.email;
-  alternarAutenticacao(false);
-  aviso("Cadastro concluído. Entre com seu e-mail e senha.");
-});
-
-formulario("login", async (dados) => {
-  const sessao = await api("/api/auth/login", "POST", dados);
-  token = sessao.token;
-  sessionStorage.setItem(chaveSessao, token);
-
-  try {
-    await iniciarPainel();
-    el("login").reset();
-  } catch (erro) {
-    sair();
-    throw erro;
+function configurarAutenticacao() {
+  if (token) {
+    window.location.replace(rotaPainel);
+    return;
   }
-});
 
-formulario("profile", async (dados) => {
-  cliente = await api("/api/clientes/me", "PUT", dados);
-  el("greeting").textContent = `Olá, ${cliente.nome}`;
-  el("profile-dialog").close();
-  aviso("Perfil atualizado.");
-}, el("profile-dialog"));
+  const motivo = new URLSearchParams(window.location.search).get("sessao");
+  if (motivo === "necessaria") aviso("Entre na sua conta para acessar o painel.", true);
+  if (motivo === "expirada") aviso("Sua sessão expirou. Entre novamente.", true);
+  if (motivo === "encerrada") aviso("Você saiu da sua conta.");
 
-formulario("account-form", async (dados) => {
-  const conta = await api("/api/contas", "POST", dados);
-  aplicarConta(conta);
-  renderizarExtrato([]);
-  el("movement").reset();
-  el("account-dialog").close();
-  aviso("Conta aberta.");
-}, el("account-dialog"));
+  el("show-register").addEventListener("click", () => { aviso(); alternarAutenticacao(true); });
+  el("show-login").addEventListener("click", () => { aviso(); alternarAutenticacao(false); });
 
-formulario("close-form", async () => {
-  await api(`/api/contas/${selecionada.id}`, "DELETE");
-  aplicarConta({ ...selecionada, status: "Encerrada", saldoCentavos: "0" });
-  el("close-dialog").close();
-  aviso("Conta encerrada.");
-}, el("close-dialog"));
+  formulario("register", async (dados) => {
+    if (dados.senha !== dados.confirmacaoSenha) throw new Error("As senhas precisam ser iguais.");
 
-formulario("movement", async (dados, botao) => {
-  const operacao = botao?.value || "depositos";
-  const id = selecionada.id;
-  const resultado = await api(`/api/contas/${id}/${operacao}`, "POST", { valor: dados.valor });
-  aplicarConta(resultado.conta);
-  el("movement").reset();
+    await api("/api/auth/cadastro", "POST", dados);
+    el("register").reset();
+    el("login-email").value = dados.email;
+    alternarAutenticacao(false);
+    aviso("Cadastro concluído. Entre com seu e-mail e senha.");
+  });
 
-  const taxa = dinheiro(resultado.transacao.taxaCentavos);
-  const mensagem = operacao === "saques" ? `Saque realizado. Taxa de ${taxa}.` : "Depósito realizado.";
-  try {
-    renderizarExtrato(await api(`/api/contas/${id}/extrato`));
-    aviso(mensagem);
-  } catch (erro) {
-    if (!token) throw erro;
-    aviso(`${mensagem} Selecione a conta para atualizar o extrato.`, true);
+  formulario("login", async (dados) => {
+    const sessao = await api("/api/auth/login", "POST", dados);
+    sessionStorage.setItem(chaveSessao, sessao.token);
+    window.location.replace(rotaPainel);
+  });
+}
+
+function configurarPainel() {
+  if (!token) {
+    sair("necessaria");
+    return;
   }
-});
 
-if (token) executar(iniciarPainel);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      el("dashboard").hidden = true;
+      el("session-actions").hidden = true;
+      window.location.reload();
+    }
+  });
+
+  el("logout").addEventListener("click", () => sair("encerrada"));
+  el("open-account").addEventListener("click", () => {
+    el("account-form").reset();
+    abrirDialogo(el("account-dialog"));
+  });
+  el("close-account").addEventListener("click", () => {
+    el("close-question").textContent = `Encerrar a conta #${selecionada.id}? Você poderá reativá-la em Minhas contas para voltar a movimentá-la ou consultar o extrato.`;
+    abrirDialogo(el("close-dialog"));
+  });
+  el("edit-profile").addEventListener("click", () => {
+    const campos = el("profile").elements;
+    campos.nome.value = cliente.nome;
+    campos.cpf.value = cliente.cpf;
+    campos.email.value = cliente.email;
+    abrirDialogo(el("profile-dialog"));
+  });
+
+  document.querySelectorAll("dialog").forEach((dialogo) => {
+    dialogo.querySelector("[data-cancel]").addEventListener("click", () => dialogo.close());
+    dialogo.addEventListener("cancel", (event) => { if (ocupado) event.preventDefault(); });
+  });
+
+  formulario("profile", async (dados) => {
+    cliente = await api("/api/clientes/me", "PUT", dados);
+    el("greeting").textContent = `Olá, ${cliente.nome}`;
+    el("profile-dialog").close();
+    aviso("Perfil atualizado.");
+  }, el("profile-dialog"));
+
+  formulario("account-form", async (dados) => {
+    const conta = await api("/api/contas", "POST", dados);
+    aplicarConta(conta);
+    renderizarExtrato([]);
+    el("movement").reset();
+    el("account-dialog").close();
+    aviso("Conta aberta.");
+  }, el("account-dialog"));
+
+  formulario("close-form", async () => {
+    await api(`/api/contas/${selecionada.id}`, "DELETE");
+    aplicarConta({ ...selecionada, status: "Encerrada", saldoCentavos: "0" });
+    el("close-dialog").close();
+    aviso("Conta encerrada.");
+  }, el("close-dialog"));
+
+  formulario("movement", async (dados, botao) => {
+    const operacao = botao?.value || "depositos";
+    const id = selecionada.id;
+    const resultado = await api(`/api/contas/${id}/${operacao}`, "POST", { valor: dados.valor });
+    aplicarConta(resultado.conta);
+    el("movement").reset();
+
+    const taxa = dinheiro(resultado.transacao.taxaCentavos);
+    const mensagem = operacao === "saques" ? `Saque realizado. Taxa de ${taxa}.` : "Depósito realizado.";
+    try {
+      renderizarExtrato(await api(`/api/contas/${id}/extrato`));
+      aviso(mensagem);
+    } catch (erro) {
+      if (!token) throw erro;
+      aviso(`${mensagem} Selecione a conta para atualizar o extrato.`, true);
+    }
+  });
+
+  executar(iniciarPainel);
+}
+
+if (el("auth")) configurarAutenticacao();
+else configurarPainel();
