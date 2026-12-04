@@ -29,8 +29,8 @@ Um `Cliente` possui várias `Contas`. Cada `Conta` pertence a um cliente e possu
 
 - Saques exigem saldo para o valor e a taxa. Depósitos e saques exigem valor positivo.
 - O banco armazena valores em centavos com `long`. A API aceita um inteiro ou texto decimal na entrada e devolve centavos como texto para preservar a precisão no navegador.
-- O titular pode alterar o tipo de uma conta ativa. A alteração vale para saques futuros e as taxas já registradas ficam no histórico. O saldo é alterado exclusivamente por movimentações.
-- O encerramento exige saldo zero. A conta fica com status `Encerrada` e continua disponível para consulta e extrato.
+- O tipo é definido na abertura e permanece fixo. O mesmo cliente pode abrir contas de tipos diferentes, cada uma com saldo próprio.
+- O encerramento exige saldo zero. A conta continua na lista como **Inativa** (status `Encerrada` na API), com movimentações e extrato bloqueados. O titular pode reativá-la na lista de contas para voltar a movimentá-la e consultar o histórico.
 - A sessão web é encerrada ao clicar em **Sair**, que remove o JWT da aba. O JWT tem validade de 30 minutos. A API usa sessão sem estado e um JWT já emitido expira no horário informado pelo login.
 
 ## Configuração local
@@ -60,7 +60,7 @@ Um `Cliente` possui várias `Contas`. Cada `Conta` pertence a um cliente e possu
 
 ## Endpoints
 
-Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir ou alterar uma conta, envie `{"tipo":"Corrente"}`, `"Poupanca"` ou `"Empresarial"` no campo `tipo`. Para movimentações, `{"valorCentavos":"1050"}` representa R$ 10,50.
+Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir uma conta, informe `Corrente`, `Poupanca` ou `Empresarial` no campo `tipo`. Para movimentações, `{"valorCentavos":"1050"}` representa R$ 10,50.
 
 | Método | Caminho | Resultado |
 | --- | --- | --- |
@@ -71,11 +71,11 @@ Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir ou altera
 | GET | `/api/contas` | 200. Lista as contas do titular |
 | POST | `/api/contas` | 201. Abre uma conta com saldo zero |
 | GET | `/api/contas/{id}` | 200. Consulta tipo, status, saldo e taxa |
-| PUT | `/api/contas/{id}` | 200. Altera o tipo da conta ativa |
+| PUT | `/api/contas/{id}/reativacao` | 200. Reativa a conta, sem corpo na requisição |
 | DELETE | `/api/contas/{id}` | 204. Encerra uma conta com saldo zero |
 | POST | `/api/contas/{id}/depositos` | 200. Deposita e retorna conta e transação |
 | POST | `/api/contas/{id}/saques` | 200. Saca e retorna conta e transação |
-| GET | `/api/contas/{id}/extrato` | 200. Lista as movimentações mais recentes primeiro |
+| GET | `/api/contas/{id}/extrato` | 200. Lista as movimentações da conta ativa. Retorna 409 se a conta estiver inativa |
 
 Erros usam o formato Problem Details. Os casos incluem dados inválidos (400), autenticação ausente ou inválida (401), conta de outro titular (403), recurso inexistente (404), conflito com regras bancárias ou duplicidade (409) e falha interna (500).
 

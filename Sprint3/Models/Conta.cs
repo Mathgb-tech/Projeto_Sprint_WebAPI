@@ -8,7 +8,7 @@ namespace Sprint3.Models
 
         public long SaldoCentavos { get; set; } = 0;
 
-        public TipoConta Tipo { get; set; }
+        public TipoConta Tipo { get; init; }
 
         public StatusConta Status { get; set; }
             = StatusConta.Ativa;

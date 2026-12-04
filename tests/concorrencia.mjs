@@ -4,9 +4,9 @@ import { randomInt } from "node:crypto";
 const baseUrl = process.env.BANCOTECH_URL || "http://localhost:5168";
 let token;
 
-async function chamar(caminho, method = "GET", dados) {
+async function chamar(caminho, method = "GET", dados, jwt = token) {
   const headers = { Accept: "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (jwt) headers.Authorization = `Bearer ${jwt}`;
   if (dados) headers["Content-Type"] = "application/json";
 
   const resposta = await fetch(baseUrl + caminho, {
@@ -54,6 +54,37 @@ assert.equal(extrato.corpo.length, 14);
 assert.ok(extrato.corpo.filter(({ tipo }) => tipo === "Saque").every(({ taxaCentavos }) => taxaCentavos === "200"));
 console.log("12 depósitos e 6 saques concorrentes mantiveram o saldo e as 14 movimentações válidas.");
 
+assert.equal((await chamar(corrente, "PUT", { tipo: "Poupanca" })).status, 405);
+assert.equal((await chamar(corrente, "DELETE")).status, 204);
+assert.equal((await chamar(`${corrente}/extrato`)).status, 409);
+assert.equal((await depositar(corrente, 100)).status, 409);
+
+const outroCliente = { email: `outro.${idTeste}@example.test`, senha: credenciais.senha };
+const outroCadastro = await chamar("/api/auth/cadastro", "POST", {
+  ...outroCliente,
+  cpf: String(randomInt(0, 100_000_000_000)).padStart(11, "0"),
+  nome: "Outro Cliente",
+  confirmacaoSenha: outroCliente.senha
+});
+assert.equal(outroCadastro.status, 201);
+const outroLogin = await chamar("/api/auth/login", "POST", outroCliente);
+assert.equal(outroLogin.status, 200);
+assert.equal((await chamar(`${corrente}/reativacao`, "PUT", undefined, outroLogin.corpo.token)).status, 403);
+assert.equal((await chamar(`${corrente}/reativacao`, "PUT", undefined, null)).status, 401);
+
+const reativacoes = await Promise.all([
+  chamar(`${corrente}/reativacao`, "PUT"),
+  chamar(`${corrente}/reativacao`, "PUT")
+]);
+for (const reativacao of reativacoes) {
+  assert.equal(reativacao.status, 200);
+  assert.equal(reativacao.corpo.status, "Ativa");
+  assert.equal(reativacao.corpo.tipo, "Corrente");
+  assert.equal(reativacao.corpo.saldoCentavos, "0");
+}
+assert.deepEqual((await chamar(`${corrente}/extrato`)).corpo, extrato.corpo);
+console.log("A reativação concorrente preservou tipo, saldo e histórico após o bloqueio do extrato.");
+
 const poupanca = await abrir("Poupanca");
 const [encerramento, deposito] = await Promise.all([
   chamar(poupanca, "DELETE"), depositar(poupanca, 100)
@@ -62,7 +93,9 @@ const encerrada = encerramento.status === 204;
 assert.equal(encerramento.status, encerrada ? 204 : 409);
 assert.equal(deposito.status, encerrada ? 409 : 200);
 assert.equal((await chamar(poupanca)).corpo.saldoCentavos, encerrada ? "0" : "100");
-assert.equal((await chamar(`${poupanca}/extrato`)).corpo.length, encerrada ? 0 : 1);
+const extratoPoupanca = await chamar(`${poupanca}/extrato`);
+assert.equal(extratoPoupanca.status, encerrada ? 409 : 200);
+if (!encerrada) assert.equal(extratoPoupanca.corpo.length, 1);
 console.log("Encerramento e depósito concorrentes produziram um único resultado consistente.");
 
 const contaLimite = await abrir("Poupanca");

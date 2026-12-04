@@ -349,6 +349,9 @@ h2 { font-weight: 800; letter-spacing: -.035em; }
 }
 
 .account-status.is-active { background: #dcefe6; color: #165642; }
+.account-state { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; }
+.reactivate-account { --bs-btn-font-size: .8rem; padding-inline: 0; white-space: nowrap; }
+.panel-message { margin: 0; padding: 0 var(--space) var(--space); }
 .table td.text-end { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .movement-kind { font-weight: 750; white-space: nowrap; }
 .credit { color: var(--green) !important; }
