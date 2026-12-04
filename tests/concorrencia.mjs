@@ -100,9 +100,30 @@ console.log("Encerramento e depósito concorrentes produziram um único resultad
 
 const contaLimite = await abrir("Poupanca");
 const maximo = "9223372036854775807";
-const maiorDeposito = await depositar(contaLimite, maximo);
+const maiorDeposito = await chamar(`${contaLimite}/depositos`, "POST", { valor: "92.233.720.368.547.758,07" });
 assert.equal(maiorDeposito.status, 200);
 assert.equal(maiorDeposito.corpo.conta.saldoCentavos, maximo);
 assert.equal((await depositar(contaLimite, 1)).status, 400);
 assert.equal((await chamar(`${contaLimite}/extrato`)).corpo.length, 1);
 console.log("O limite de long manteve a precisão e o depósito excedente foi rejeitado.");
+
+const contaReais = await abrir("Poupanca");
+for (const [valor, esperado] of [["5.000", "500000"], ["0,50", "50"], ["1.234,5", "123450"], ["25000", "2500000"]]) {
+  const depositoReais = await chamar(`${contaReais}/depositos`, "POST", { valor });
+  assert.equal(depositoReais.status, 200);
+  assert.equal(depositoReais.corpo.transacao.valorCentavos, esperado);
+}
+
+const saqueReais = await chamar(`${contaReais}/saques`, "POST", { valor: "5.000,50" });
+assert.equal(saqueReais.status, 200);
+assert.equal(saqueReais.corpo.transacao.valorCentavos, "500050");
+assert.equal(saqueReais.corpo.conta.saldoCentavos, "2623450");
+
+for (const valor of ["5.00", "5,000", "50.00,00", "0,00", "-5", "92.233.720.368.547.758,08"]) {
+  const depositoInvalido = await chamar(`${contaReais}/depositos`, "POST", { valor });
+  assert.equal(depositoInvalido.status, 400, valor);
+}
+assert.equal((await chamar(`${contaReais}/depositos`, "POST", { valor: "500", valorCentavos: "500" })).status, 400);
+assert.equal((await chamar(contaReais)).corpo.saldoCentavos, "2623450");
+assert.equal((await chamar(`${contaReais}/extrato`)).corpo.length, 5);
+console.log("Valores em reais validaram pontos de milhar, centavos, limites e formatos inválidos.");

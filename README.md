@@ -28,7 +28,8 @@ Um `Cliente` possui várias `Contas`. Cada `Conta` pertence a um cliente e possu
 | Saque | R$ 2,00 | Isento | R$ 5,00 |
 
 - Saques exigem saldo para o valor e a taxa. Depósitos e saques exigem valor positivo.
-- O banco armazena valores em centavos com `long`. A API aceita um inteiro ou texto decimal na entrada e devolve centavos como texto para preservar a precisão no navegador.
+- A interface e o Swagger recebem valores em reais no formato brasileiro. Digite `5.000` para R$ 5.000,00 ou `5.000,50` para incluir cinquenta centavos. O ponto de milhares é opcional.
+- O banco armazena valores em centavos com `long` e a API devolve centavos como texto para preservar a precisão no navegador.
 - O tipo é definido na abertura e permanece fixo. O mesmo cliente pode abrir contas de tipos diferentes, cada uma com saldo próprio.
 - O encerramento exige saldo zero. A conta continua na lista como **Inativa** (status `Encerrada` na API), com movimentações e extrato bloqueados. O titular pode reativá-la na lista de contas para voltar a movimentá-la e consultar o histórico.
 - A sessão web é encerrada ao clicar em **Sair**, que remove o JWT da aba. O JWT tem validade de 30 minutos. A API usa sessão sem estado e um JWT já emitido expira no horário informado pelo login.
@@ -60,7 +61,7 @@ Um `Cliente` possui várias `Contas`. Cada `Conta` pertence a um cliente e possu
 
 ## Endpoints
 
-Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir uma conta, informe `Corrente`, `Poupanca` ou `Empresarial` no campo `tipo`. Para movimentações, `{"valorCentavos":"1050"}` representa R$ 10,50.
+Em rotas protegidas, envie `Authorization: Bearer <token>`. Para abrir uma conta, informe `Corrente`, `Poupanca` ou `Empresarial` no campo `tipo`. Para movimentações, envie `{"valor":"5.000,50"}` para R$ 5.000,50.
 
 | Método | Caminho | Resultado |
 | --- | --- | --- |

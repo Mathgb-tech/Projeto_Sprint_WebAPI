@@ -14,8 +14,13 @@ public class TipoContaDto
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class ValorMovimentacaoDto
 {
+    public const string FormatoReais = @"^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{1,2})?$";
+
+    [StringLength(26)]
+    public string? Valor { get; init; }
+
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-    public long ValorCentavos { get; init; }
+    public long? ValorCentavos { get; init; }
 }
 
 public record ContaDto(int Id, TipoConta Tipo, StatusConta Status, string SaldoCentavos, string TaxaSaqueCentavos);

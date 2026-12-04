@@ -24,7 +24,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "valorCentavos": "2500"
+  "valor": "5.000,50"
 }
 
 ###

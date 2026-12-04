@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Sprint3.DTOs;
 using Sprint3.Enums;
 using Sprint3.Models;
@@ -46,8 +47,9 @@ public class ContaService(ContaRepository contas)
     }
 
     public async Task<MovimentacaoDto> MovimentarAsync(
-        int id, int clienteId, TipoTransacao tipo, long valor, CancellationToken ct)
+        int id, int clienteId, TipoTransacao tipo, ValorMovimentacaoDto dados, CancellationToken ct)
     {
+        var valor = LerValorCentavos(dados);
         if (valor <= 0)
             throw new ApiException(StatusCodes.Status400BadRequest, "Informe um valor maior que zero.");
 
@@ -83,6 +85,27 @@ public class ContaService(ContaRepository contas)
         await contas.SalvarAsync(ct);
         await transacao.CommitAsync(ct);
         return new MovimentacaoDto(ParaDto(conta), ParaDto(movimento));
+    }
+
+    private static long LerValorCentavos(ValorMovimentacaoDto dados)
+    {
+        if (dados.Valor is null)
+            return dados.ValorCentavos
+                ?? throw new ApiException(StatusCodes.Status400BadRequest, "Informe o valor em reais.");
+
+        if (dados.ValorCentavos.HasValue)
+            throw new ApiException(StatusCodes.Status400BadRequest, "Envie apenas um campo de valor.");
+
+        var texto = dados.Valor.Trim();
+        if (!Regex.IsMatch(texto, ValorMovimentacaoDto.FormatoReais))
+            throw new ApiException(StatusCodes.Status400BadRequest, "Use ponto para separar milhares e vírgula para até duas casas decimais. Exemplo: 5.000,50.");
+
+        var partes = texto.Replace(".", "").Split(',');
+        var fracao = partes.Length == 2 ? partes[1].PadRight(2, '0') : "00";
+        if (!long.TryParse(partes[0] + fracao, NumberStyles.None, CultureInfo.InvariantCulture, out var valor))
+            throw new ApiException(StatusCodes.Status400BadRequest, "O valor excede o limite permitido.");
+
+        return valor;
     }
 
     public async Task<IReadOnlyList<TransacaoDto>> ExtratoAsync(int id, int clienteId, CancellationToken ct)

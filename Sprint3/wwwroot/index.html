@@ -82,9 +82,10 @@
               <label class="form-label" for="amount">Valor em reais</label>
               <div class="input-group">
                 <span class="input-group-text">R$</span>
-                <input class="form-control" id="amount" name="valor" inputmode="decimal" placeholder="0,00"
-                       maxlength="26" aria-describedby="withdrawal-fee" required>
+                <input class="form-control" id="amount" name="valor" inputmode="decimal" placeholder="5.000,50"
+                       maxlength="26" aria-describedby="amount-format withdrawal-fee" required>
               </div>
+              <p id="amount-format" class="form-text mb-0">Ponto para milhares, vírgula para centavos.</p>
               <p id="withdrawal-fee" class="form-text mb-3"></p>
               <div class="movement-actions">
                 <button class="btn btn-deposit" type="submit" value="depositos">Depositar</button>
