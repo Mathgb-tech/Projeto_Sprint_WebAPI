@@ -63,26 +63,28 @@ main:focus { outline: none; }
 
 .brand-mark {
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   flex: none;
   width: 2.125rem;
   aspect-ratio: 1;
-  border-radius: 29%;
-  background: var(--navy);
-  color: #cde4ff;
+  border: 1px solid #9e6d25;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffe6a2, #dca84f);
+  color: #472e0c;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1;
 }
 
-.brand-mark::before,
-.brand-mark::after {
+.brand-mark::before {
   position: absolute;
+  inset: 3px;
+  border: 1px solid #8d622e;
+  border-radius: inherit;
   content: "";
-  background: currentColor;
-  border-radius: 999px;
-  transform: rotate(-42deg);
 }
-
-.brand-mark::before { width: 54%; height: 12%; top: 37%; left: 21%; }
-.brand-mark::after { width: 42%; height: 12%; top: 53%; left: 33%; }
 
 .btn {
   --bs-btn-font-weight: 750;
@@ -131,25 +133,36 @@ main:focus { outline: none; }
 
 .panel { padding: var(--space); }
 
+body:has(#auth:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--navy);
+}
+
+body:has(#auth:not([hidden])) .site-header {
+  border-color: #ffffff33;
+  background: #0b1b2e99;
+}
+
+body:has(#auth:not([hidden])) .brand { color: #fff; }
+
+body:has(#auth:not([hidden])) main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-card,
+body:has(#auth:not([hidden])) .notice { width: min(100%, 28rem); }
+
 .auth-card {
-  display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-  max-width: 55rem;
-  margin: clamp(0rem, 5vh, 2.75rem) auto 0;
-  overflow: hidden;
-  min-height: 30rem;
-  box-shadow: 0 24px 60px -38px #182f5480;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  box-shadow: 0 18px 60px #07142555;
 }
 
-.auth-form {
-  width: 100%;
-  max-width: 31rem;
-  align-self: center;
-  justify-self: center;
-  padding: clamp(1.625rem, 5vw, 3.375rem);
-}
-
-.auth-art,
 .balance-panel {
   position: relative;
   isolation: isolate;
@@ -158,14 +171,6 @@ main:focus { outline: none; }
   color: #fff;
 }
 
-.auth-art {
-  display: grid;
-  place-items: center;
-  background-image: radial-gradient(ellipse at 80% 15%, #214e87, transparent 66%),
-    radial-gradient(ellipse at 20% 75%, #113966, transparent 65%);
-}
-
-.auth-art::before,
 .balance-panel::before {
   position: absolute;
   z-index: -1;
@@ -176,37 +181,6 @@ main:focus { outline: none; }
   opacity: .42;
   pointer-events: none;
   content: "";
-}
-
-.auth-orbit {
-  position: absolute;
-  width: 68%;
-  aspect-ratio: 1;
-  border: 1px solid #c0dcff4a;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.55rem #b4dcff17, 0 0 0 3.1rem #b4dcff0c;
-}
-
-.auth-orbit::before,
-.auth-orbit::after {
-  position: absolute;
-  width: .45rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #c5ecff;
-  content: "";
-}
-
-.auth-orbit::before { left: 12%; top: 14%; }
-.auth-orbit::after { right: 7%; bottom: 18%; }
-
-.brand-mark-large {
-  width: 37%;
-  max-width: 8.75rem;
-  color: #e9f6ff;
-  background: linear-gradient(145deg, #6397d4, #2b5a98 60%, #183e77);
-  border: 1px solid #a9d4fc91;
-  box-shadow: 0 18px 28px #051a397d, inset 0 1px 0 #dcf1ff55;
 }
 
 h1,
@@ -363,7 +337,7 @@ dialog::backdrop { background: #0d274b80; }
 dialog .justify-content-end { flex-wrap: wrap; }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-enter] .auth-form { animation: form-enter 300ms ease-out both; }
+  .auth-card[data-enter] { animation: form-enter 300ms ease-out both; }
 
   @keyframes form-enter {
     from { transform: translateY(6px); }
@@ -380,10 +354,6 @@ dialog .justify-content-end { flex-wrap: wrap; }
 }
 
 @media (max-width: 600px) {
-  .auth-card { grid-template-columns: 1fr; min-height: auto; }
-  .auth-art { height: 7rem; }
-  .auth-orbit { width: 9.75rem; }
-  .brand-mark-large { width: 3.6rem; }
   .table { font-size: .8rem; }
   .table :is(th, td):first-child { padding-left: .7rem; }
   .table :is(th, td):last-child { padding-right: .7rem; }
